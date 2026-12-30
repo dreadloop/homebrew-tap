@@ -1,6 +1,6 @@
 cask "lufspot" do
-  version "2.1.0"
-  sha256 "3d797ea18601abeaa03271eaea4898ed555a0a4cab1d0c03dd0c0ada0608f1d4"
+  version "2.2.0"
+  sha256 "33b54e8640301987f56b53520564bd8d8883ce3df672593a760989fa2d569195"
 
   url "https://github.com/dreadloop/LUFSpot/releases/download/v#{version}/LUFSpot-#{version}-macos-arm64.zip"
   name "LUFSpot"
