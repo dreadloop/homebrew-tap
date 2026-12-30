@@ -1,0 +1,79 @@
+name: Update casks
+
+on:
+  schedule:
+    - cron: "37 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-casks
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+  HOMEBREW_NO_AUTO_UPDATE: 1
+
+jobs:
+  update:
+    # The test install needs an Apple Silicon Mac.
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Set up the tap
+        run: |
+          brew update
+          brew tap dreadloop/tap
+          brew trust dreadloop/tap
+          gh auth setup-git
+
+      - name: Update casks
+        run: |
+          tap=dreadloop/tap
+          cd "$(brew --repository "$tap")"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          failed=0
+
+          results=$(brew livecheck --cask --tap "$tap" --json) || failed=1
+
+          # One bad release must not hold back the other casks.
+          for file in Casks/*.rb; do
+            cask=$(basename "$file" .rb)
+            # Prints nothing when current. Fails when livecheck has no answer.
+            if ! version=$(jq -er --arg cask "$cask" '
+              .[] | select(.cask == $cask) | .version
+              | if .outdated then .latest elif .outdated == false then "" else null end
+            ' <<< "$results"); then
+              echo "::error::Could not check $cask for a new release."
+              failed=1
+              continue
+            fi
+            [[ -n "$version" ]] || continue
+
+            # `audit --fix` also raises the minimum macOS when the app's changes.
+            if brew bump-cask-pr --write-only --version="$version" "$tap/$cask" &&
+               brew audit --cask --strict --online --fix "$tap/$cask" &&
+               brew install --cask "$tap/$cask"; then
+              git commit --message "$cask $version" -- "$file"
+            else
+              echo "::error::Could not update $cask to $version."
+              git restore .
+              failed=1
+            fi
+          done
+
+          # GitHub turns off schedules in public repositories after 60 days
+          # without activity.
+          if (( $(date +%s) - $(git log -1 --format=%ct) > 50 * 86400 )); then
+            git commit --allow-empty --message "Keep scheduled updates running"
+          fi
+
+          git push origin HEAD:main
+          exit "$failed"
