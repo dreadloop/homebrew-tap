@@ -1,6 +1,6 @@
 cask "vauta" do
-  version "1.4.3"
-  sha256 "757666e0077155d3e27a9818a7bfa2524fbfbee10dc0b9965c585e28b203e00a"
+  version "1.4.4"
+  sha256 "bad80a53c66a6c7c1c072c78922658f0177ed2706f73af1d05b122acd895e644"
 
   url "https://github.com/dreadloop/Vauta/releases/download/v#{version}/Vauta_#{version}_aarch64.app.zip"
   name "Vauta"
@@ -18,8 +18,9 @@ cask "vauta" do
 
   app "Vauta.app"
 
-  # No `uninstall quit:`. Vauta only offers to save unsaved edits when it is quit
-  # from its own menu, so a quit sent by Homebrew would discard them.
+  # Needs Vauta 1.4.4 or later. Earlier versions discard unsaved edits when
+  # another app quits them.
+  uninstall quit: "com.vauta"
 
   zap trash: [
     "~/Library/Application Support/com.vauta",
@@ -34,6 +35,7 @@ cask "vauta" do
     choose Open Anyway. On macOS 11 and 12, go to System Preferences > Security &
     Privacy > General instead. macOS may ask again after an update.
 
-    Quit Vauta before you upgrade or uninstall it.
+    Save your edits before you upgrade or uninstall Vauta. Homebrew quits it
+    first, but replaces or removes it anyway if unsaved edits keep it open.
   EOS
 end

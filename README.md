@@ -37,8 +37,11 @@ macOS may ask again after an update. See
 
 ## Update
 
-Quit the app first. Homebrew can't ask Vauta to save unsaved edits, and updating
-LUFSpot during a run can make that run fail.
+Save your edits in Vauta first. From 1.4.4, Homebrew quits Vauta for you, and Vauta asks
+about unsaved edits. If you don't answer within 10 seconds, Homebrew carries on and replaces
+the app while it is still open. Quit Vauta 1.4.3 and earlier yourself.
+
+Quit LUFSpot first too. Updating it during a run can make that run fail.
 
 ```sh
 brew update
@@ -47,7 +50,7 @@ brew upgrade --cask dreadloop/tap/vauta
 
 ## Uninstall
 
-Quit the app first.
+Save your edits and quit the app first.
 
 ```sh
 brew uninstall --cask dreadloop/tap/vauta
