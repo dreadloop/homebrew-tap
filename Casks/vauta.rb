@@ -1,6 +1,6 @@
 cask "vauta" do
-  version "1.4.4"
-  sha256 "bad80a53c66a6c7c1c072c78922658f0177ed2706f73af1d05b122acd895e644"
+  version "1.4.6"
+  sha256 "acb9d4f9f4d02fcac1632279e92c1ea6a963e017bf522d92f6e0355216e566c8"
 
   url "https://github.com/dreadloop/Vauta/releases/download/v#{version}/Vauta_#{version}_aarch64.app.zip"
   name "Vauta"
